@@ -35,6 +35,12 @@ uv tool install pre-commit
 pre-commit install
 ```
 
+## Design decisions
+
+- [Keep the service stateless](docs/adr/0001-keep-the-service-stateless.md)
+- [Never report a failure as a clean result](docs/adr/0002-never-report-a-failure-as-clean.md)
+- [Let the caller decide what to do with a score](docs/adr/0003-let-the-caller-decide.md)
+
 ## Licence
 
 [Apache License 2.0](LICENSE)
