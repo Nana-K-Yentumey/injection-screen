@@ -13,7 +13,13 @@ You need JDK 25, with `JAVA_HOME` pointing to it. The Maven wrapper downloads th
 .\mvnw.cmd verify
 ```
 
-On macOS or Linux, use `./mvnw verify`.
+This also checks formatting and looks for likely bugs. To fix formatting:
+
+```powershell
+.\mvnw.cmd spotless:apply
+```
+
+On macOS or Linux, use `./mvnw` instead of `.\mvnw.cmd`.
 
 ## Licence
 
