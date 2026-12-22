@@ -21,6 +21,20 @@ This also checks formatting and looks for likely bugs. To fix formatting:
 
 On macOS or Linux, use `./mvnw` instead of `.\mvnw.cmd`.
 
+## Commit hooks
+
+The hooks reject commits that contain secrets or whose message does not follow
+[Conventional Commits](https://www.conventionalcommits.org). Set them up once per clone, using
+[uv](https://docs.astral.sh/uv/):
+
+```powershell
+uv tool install pre-commit
+```
+
+```powershell
+pre-commit install
+```
+
 ## Licence
 
 [Apache License 2.0](LICENSE)
