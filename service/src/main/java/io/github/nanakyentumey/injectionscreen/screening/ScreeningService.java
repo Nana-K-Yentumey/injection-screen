@@ -9,9 +9,9 @@ public class ScreeningService {
 
     private static final double THRESHOLD = 0.5;
 
-    private final KeywordDetector detector;
+    private final Detector detector;
 
-    public ScreeningService(KeywordDetector detector) {
+    public ScreeningService(Detector detector) {
         this.detector = detector;
     }
 
@@ -21,6 +21,6 @@ public class ScreeningService {
         long latencyMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt);
 
         Label label = score >= THRESHOLD ? Label.INJECTION : Label.NOT_DETECTED;
-        return new ScreeningResult(label, score, THRESHOLD, KeywordDetector.NAME, 1, latencyMs);
+        return new ScreeningResult(label, score, THRESHOLD, detector.name(), 1, latencyMs);
     }
 }
