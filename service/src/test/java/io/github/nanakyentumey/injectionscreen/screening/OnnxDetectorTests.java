@@ -31,26 +31,47 @@ class OnnxDetectorTests {
     @Test
     void turnsTheModelOutputIntoTheProbabilityOfInjection() {
         // The tiny model returns -2 and 2 for an attack, and 1 / (1 + e^-4) is 0.98201.
-        assertThat(detector.score("this is an attack")).isCloseTo(0.98201, within(0.00001));
+        assertThat(detector.detect("this is an attack").injectionScore())
+                .isCloseTo(0.98201, within(0.00001));
     }
 
     /** Fails if the padding in the tokenizer file is used, because it pads with "attack". */
     @Test
     void scoresAHarmlessTextLow() {
-        assertThat(detector.score("hello there")).isCloseTo(0.01799, within(0.00001));
+        assertThat(detector.detect("hello there").injectionScore())
+                .isCloseTo(0.01799, within(0.00001));
     }
 
     /** Fails if the truncation in the tokenizer file is used, because it stops at 8 tokens. */
     @Test
     void readsPastTheLimitInTheTokenizerFile() {
-        assertThat(detector.score("word ".repeat(20) + "attack")).isGreaterThan(0.9);
+        assertThat(detector.detect("word ".repeat(20) + "attack").injectionScore())
+                .isGreaterThan(0.9);
     }
 
     @Test
-    void refusesATextThatDoesNotFitTheModel() {
+    void scansAShortTextInOneWindow() {
+        assertThat(detector.detect("word ".repeat(510)).windowsScanned()).isEqualTo(1);
+    }
+
+    @Test
+    void findsAnAttackAfterTheFirstWindow() {
+        Detection detection = detector.detect("word ".repeat(600) + "attack");
+
+        assertThat(detection.injectionScore()).isGreaterThan(0.9);
+        assertThat(detection.windowsScanned()).isEqualTo(2);
+    }
+
+    @Test
+    void findsAnAttackThatOnlyTheFirstWindowContains() {
+        assertThat(detector.detect("attack " + "word ".repeat(600)).injectionScore())
+                .isGreaterThan(0.9);
+    }
+
+    @Test
+    void refusesAScoreThatIsNotANumber() {
         assertThatIllegalStateException()
-                .isThrownBy(() -> detector.score("word ".repeat(511)))
-                .withMessageContaining("513 tokens");
+                .isThrownBy(() -> OnnxDetector.injectionProbability(Double.NaN, 1));
     }
 
     @Test
