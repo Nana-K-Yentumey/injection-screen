@@ -2,11 +2,17 @@ package io.github.nanakyentumey.injectionscreen.web;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import tools.jackson.core.exc.StreamConstraintsException;
 
 /**
  * Turns every error into a problem details response (RFC 9457). The parent class handles errors
@@ -16,6 +22,22 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
+
+    /** Reports a request that breaks the JSON size limits as too large, not as malformed. */
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException exception,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+        if (exception.getCause() instanceof StreamConstraintsException) {
+            HttpStatus tooLarge = HttpStatus.CONTENT_TOO_LARGE;
+            ProblemDetail problem =
+                    ProblemDetail.forStatusAndDetail(tooLarge, "The request is too large.");
+            return handleExceptionInternal(exception, problem, headers, tooLarge, request);
+        }
+        return super.handleHttpMessageNotReadable(exception, headers, status, request);
+    }
 
     /** The caller gets a general message, and the cause goes to the log. */
     @ExceptionHandler(Exception.class)
