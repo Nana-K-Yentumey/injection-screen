@@ -17,10 +17,12 @@ public class ScreeningService {
 
     public ScreeningResult screen(String text) {
         long startedAt = System.nanoTime();
-        double score = detector.score(text);
+        Detection detection = detector.detect(text);
         long latencyMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt);
 
+        double score = detection.injectionScore();
         Label label = score >= THRESHOLD ? Label.INJECTION : Label.NOT_DETECTED;
-        return new ScreeningResult(label, score, THRESHOLD, detector.name(), 1, latencyMs);
+        return new ScreeningResult(
+                label, score, THRESHOLD, detector.name(), detection.windowsScanned(), latencyMs);
     }
 }

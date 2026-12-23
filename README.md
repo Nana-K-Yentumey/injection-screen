@@ -81,8 +81,8 @@ $env:SCREENING_DETECTOR = 'protectai-v2'
 .\mvnw.cmd -pl service spring-boot:run
 ```
 
-The model can read 512 tokens at a time, roughly 2,000 characters of English. For now, a longer
-message gets an error.
+The model can read 512 tokens at a time, roughly 2,000 characters of English. A longer message is
+split into overlapping windows, and the answer is the highest score among them.
 
 ## Configuration
 

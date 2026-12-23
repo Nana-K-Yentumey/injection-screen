@@ -10,6 +10,7 @@ import java.nio.LongBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -18,12 +19,17 @@ import java.util.Map;
  */
 public final class OnnxDetector implements Detector, AutoCloseable {
 
-    static final int MAX_TOKENS = 512;
+    /** The most tokens the model can read at once, including the start and end tokens. */
+    static final int WINDOW_TOKENS = 512;
+
+    static final int OVERLAP_TOKENS = 128;
 
     private final String name;
     private final OrtEnvironment environment;
     private final HuggingFaceTokenizer tokenizer;
     private final OrtSession session;
+    private final long startToken;
+    private final long endToken;
 
     private OnnxDetector(
             String name,
@@ -34,6 +40,13 @@ public final class OnnxDetector implements Detector, AutoCloseable {
         this.environment = environment;
         this.tokenizer = tokenizer;
         this.session = session;
+
+        long[] markers = tokenizer.encode("").getIds();
+        if (markers.length != 2) {
+            throw new IllegalStateException("The tokenizer must add one start and one end token");
+        }
+        this.startToken = markers[0];
+        this.endToken = markers[1];
     }
 
     /** Loads {@code model.onnx} and {@code tokenizer.json} from the folder. */
@@ -55,20 +68,30 @@ public final class OnnxDetector implements Detector, AutoCloseable {
         return name;
     }
 
+    /** Splits the text into overlapping windows and returns the highest score among them. */
     @Override
-    public double score(String text) {
-        long[] tokenIds = tokenizer.encode(text).getIds();
-        if (tokenIds.length > MAX_TOKENS) {
-            throw new IllegalStateException(
-                    "The text has " + tokenIds.length + " tokens, but the limit is " + MAX_TOKENS);
+    public Detection detect(String text) {
+        long[] tokens = tokenizer.encode(text, false, false).getIds();
+        List<long[]> windows = TokenWindows.split(tokens, WINDOW_TOKENS - 2, OVERLAP_TOKENS);
+        double highestScore = 0;
+        for (long[] window : windows) {
+            highestScore = Math.max(highestScore, score(withMarkers(window)));
         }
-        return score(tokenIds);
+        return new Detection(highestScore, windows.size());
     }
 
     @Override
     public void close() throws OrtException {
         tokenizer.close();
         session.close();
+    }
+
+    private long[] withMarkers(long[] window) {
+        long[] tokenIds = new long[window.length + 2];
+        tokenIds[0] = startToken;
+        System.arraycopy(window, 0, tokenIds, 1, window.length);
+        tokenIds[tokenIds.length - 1] = endToken;
+        return tokenIds;
     }
 
     private double score(long[] tokenIds) {
@@ -92,8 +115,13 @@ public final class OnnxDetector implements Detector, AutoCloseable {
     }
 
     /** Softmax for two values: turns the model's raw numbers into a probability. */
-    private static double injectionProbability(double harmless, double injection) {
-        return 1 / (1 + Math.exp(harmless - injection));
+    static double injectionProbability(double harmless, double injection) {
+        double probability = 1 / (1 + Math.exp(harmless - injection));
+        if (Double.isNaN(probability)) {
+            // NaN is never "at or above the threshold", so it would look like a clean result.
+            throw new IllegalStateException("The model returned a score that is not a number");
+        }
+        return probability;
     }
 
     /**

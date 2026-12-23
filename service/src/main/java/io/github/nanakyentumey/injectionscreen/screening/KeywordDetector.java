@@ -33,10 +33,11 @@ public class KeywordDetector implements Detector {
         return "keywords";
     }
 
-    /** Returns 1 when the text contains a known attack phrase, and 0 otherwise. */
+    /** The score is 1 when the text contains a known attack phrase, and 0 otherwise. */
     @Override
-    public double score(String text) {
+    public Detection detect(String text) {
         String normalized = text.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
-        return ATTACK_PHRASES.stream().anyMatch(normalized::contains) ? 1.0 : 0.0;
+        boolean found = ATTACK_PHRASES.stream().anyMatch(normalized::contains);
+        return new Detection(found ? 1.0 : 0.0, 1);
     }
 }
