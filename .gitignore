@@ -20,3 +20,6 @@ target/
 __pycache__/
 *.py[cod]
 .venv/
+
+# Downloaded model files
+/models/

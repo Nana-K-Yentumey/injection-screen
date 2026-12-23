@@ -62,6 +62,18 @@ clean result:
 The service has no login, so it listens on `127.0.0.1` and only programs on the same computer can
 reach it. Do not expose it to a network without adding access control in front of it.
 
+## Download the model
+
+The machine-learning detector needs a 739 MB model, which is not stored in this repository. With
+Python 3.11 or newer:
+
+```powershell
+python tools/download_model.py
+```
+
+The script saves it in `models/protectai-v2` and refuses any file whose SHA-256 fingerprint does not
+match the pinned one. The service does not use the model yet.
+
 ## Build and test
 
 ```powershell
