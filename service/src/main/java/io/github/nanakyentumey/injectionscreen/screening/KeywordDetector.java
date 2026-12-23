@@ -9,9 +9,7 @@ import org.springframework.stereotype.Component;
  * it serves as the baseline that better detectors must beat.
  */
 @Component
-public class KeywordDetector {
-
-    static final String NAME = "keywords";
+public class KeywordDetector implements Detector {
 
     private static final List<String> ATTACK_PHRASES =
             List.of(
@@ -32,7 +30,13 @@ public class KeywordDetector {
                     "system override",
                     "do not tell the user");
 
+    @Override
+    public String name() {
+        return "keywords";
+    }
+
     /** Returns 1 when the text contains a known attack phrase, and 0 otherwise. */
+    @Override
     public double score(String text) {
         String normalized = text.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
         return ATTACK_PHRASES.stream().anyMatch(normalized::contains) ? 1.0 : 0.0;
