@@ -3,7 +3,7 @@
 A Java service that will score how likely a message is to contain a prompt injection: hidden
 instructions aimed at an AI agent.
 
-**Status:** early development. The service starts, but has no endpoints yet.
+**Status:** early development. The service can only spot known attack phrases so far.
 
 ## Build and test
 
