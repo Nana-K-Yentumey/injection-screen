@@ -2,13 +2,11 @@ package io.github.nanakyentumey.injectionscreen.screening;
 
 import java.util.List;
 import java.util.Locale;
-import org.springframework.stereotype.Component;
 
 /**
  * Looks for phrases that are common in prompt injections. It is easy to get past by rewording, so
  * it serves as the baseline that better detectors must beat.
  */
-@Component
 public class KeywordDetector implements Detector {
 
     private static final List<String> ATTACK_PHRASES =

@@ -52,6 +52,8 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <jvmArguments>${native.access}</jvmArguments>
+                    <!-- Start in the project folder, so relative paths such as "models" work. -->
+                    <workingDirectory>${maven.multiModuleProjectDirectory}</workingDirectory>
                 </configuration>
             </plugin>
 

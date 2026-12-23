@@ -3,8 +3,9 @@
 A Java service that scores how likely a message is to contain a prompt injection: hidden
 instructions aimed at an AI agent.
 
-**Status:** early development. The service can only spot known attack phrases so far, so a reworded
-attack gets past it. Machine-learning detectors come next.
+**Status:** early development. By default the service only spots known attack phrases, so a reworded
+attack gets past it. You can switch to a machine-learning model, whose accuracy on this project's
+test data has not been measured yet.
 
 ## Quick start
 
@@ -62,17 +63,36 @@ clean result:
 The service has no login, so it listens on `127.0.0.1` and only programs on the same computer can
 reach it. Do not expose it to a network without adding access control in front of it.
 
-## Download the model
+## Use the machine-learning model
 
-The machine-learning detector needs a 739 MB model, which is not stored in this repository. With
-Python 3.11 or newer:
+The model is [ProtectAI's prompt injection detector](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2).
+It only supports English. The files take 739 MB and are not stored in this repository. Download them
+with Python 3.11 or newer:
 
 ```powershell
 python tools/download_model.py
 ```
 
 The script saves it in `models/protectai-v2` and refuses any file whose SHA-256 fingerprint does not
-match the pinned one. The service does not use the model yet.
+match the pinned one. Then choose the model and start the service:
+
+```powershell
+$env:SCREENING_DETECTOR = 'protectai-v2'
+.\mvnw.cmd -pl service spring-boot:run
+```
+
+The model can read 512 tokens at a time, roughly 2,000 characters of English. For now, a longer
+message gets an error.
+
+## Configuration
+
+| Environment variable | Default | Meaning |
+| --- | --- | --- |
+| `SCREENING_DETECTOR` | `keywords` | `keywords` or `protectai-v2` |
+| `SCREENING_MODELFOLDER` | `models/protectai-v2` | Folder with `model.onnx` and `tokenizer.json` |
+| `SERVER_PORT` | `8080` | Port the service listens on |
+
+The service does not start when a setting is wrong or the model files are missing.
 
 ## Build and test
 
