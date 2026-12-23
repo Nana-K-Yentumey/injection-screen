@@ -34,6 +34,9 @@ jobs:
       - name: Build, check and test
         run: ./mvnw -B -ntp verify
 
+      - name: Test the Python tools
+        run: python3 -m unittest discover -s tools
+
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
