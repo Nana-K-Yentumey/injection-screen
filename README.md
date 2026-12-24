@@ -57,7 +57,7 @@ clean result:
 | Status | Reason |
 | --- | --- |
 | 400 | The text is blank or missing, or the JSON is malformed |
-| 413 | The text is longer than 20,000 characters, or the request is larger than 128 KiB |
+| 413 | The text is longer than 10,000 characters, or the request is larger than 128 KiB |
 | 500 | The message could not be screened |
 
 The service has no login, so it listens on `127.0.0.1` and only programs on the same computer can

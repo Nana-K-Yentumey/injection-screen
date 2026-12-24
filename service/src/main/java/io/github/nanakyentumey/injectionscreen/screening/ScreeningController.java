@@ -10,7 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 public class ScreeningController {
 
-    static final int MAX_TEXT_LENGTH = 20_000;
+    static final int MAX_TEXT_LENGTH = 10_000;
 
     private final ScreeningService screeningService;
 
