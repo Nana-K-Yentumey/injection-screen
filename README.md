@@ -61,6 +61,9 @@ clean result:
 | 500 | The message could not be screened |
 | 503 | The service is busy. Try again after the number of seconds in the `Retry-After` header |
 
+`GET /readyz` answers 200 once the detector has warmed up and the service can take messages. `GET
+/livez` answers 200 while the service is running.
+
 The service has no login, so it listens on `127.0.0.1` and only programs on the same computer can
 reach it. Do not expose it to a network without adding access control in front of it.
 
@@ -94,6 +97,7 @@ split into overlapping windows, and the answer is the highest score among them.
 | `SCREENING_MAXCONCURRENT` | `2` | How many messages are scored at the same time |
 | `SCREENING_MAXWAIT` | `500ms` | How long a message may wait for its turn before it gets a 503 |
 | `SERVER_PORT` | `8080` | Port the service listens on |
+| `MANAGEMENT_SERVER_PORT` | `8081` | Port of the management pages, such as `/actuator/health` |
 
 The service does not start when a setting is wrong or the model files are missing.
 
