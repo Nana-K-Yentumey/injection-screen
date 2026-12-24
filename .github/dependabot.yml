@@ -39,3 +39,19 @@ updates:
     groups:
       hooks:
         patterns: ["*"]
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "build"
+      include: "scope"
+    ignore:
+      - dependency-name: "eclipse-temurin"
+        update-types: ["version-update:semver-major"] # stay on Java 25
+    groups:
+      images:
+        patterns: ["*"]

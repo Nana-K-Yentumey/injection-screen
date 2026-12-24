@@ -1,0 +1,7 @@
+# Send only what the build needs. This keeps the model, notes and secrets out of the image.
+*
+!.mvn
+!mvnw
+!pom.xml
+!service
+service/target

@@ -44,3 +44,16 @@ jobs:
           name: test-reports
           path: "*/target/surefire-reports/"
           retention-days: 7
+
+  image:
+    name: Build the image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker build --tag injection-screen .
