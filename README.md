@@ -67,6 +67,24 @@ clean result:
 The service has no login, so it listens on `127.0.0.1` and only programs on the same computer can
 reach it. Do not expose it to a network without adding access control in front of it.
 
+## Metrics
+
+The management port answers only on this computer. It shows how many messages got each label, and how
+long scoring took:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8081/actuator/metrics/screening.duration
+```
+
+Add `?tag=label:INJECTION` to see one label. To see how many messages were refused because the service
+was busy (404 means none so far):
+
+```powershell
+Invoke-RestMethod "http://127.0.0.1:8081/actuator/metrics/http.server.requests?tag=uri:/v1/screenings&tag=status:503"
+```
+
+The numbers start again at zero when the service restarts.
+
 ## Use the machine-learning model
 
 The model is [ProtectAI's prompt injection detector](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2).

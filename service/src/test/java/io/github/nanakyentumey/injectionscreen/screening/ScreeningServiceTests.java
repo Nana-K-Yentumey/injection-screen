@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
@@ -14,6 +16,8 @@ import org.junit.jupiter.api.Timeout;
 
 @Timeout(10)
 class ScreeningServiceTests {
+
+    private final MeterRegistry metrics = new SimpleMeterRegistry();
 
     @Test
     void refusesAMessageWhileTheOnlySlotIsBusy() throws Exception {
@@ -50,12 +54,27 @@ class ScreeningServiceTests {
         assertThat(service.screen("next").label()).isEqualTo(Label.NOT_DETECTED);
     }
 
+    @Test
+    void countsAndTimesEachVerdict() {
+        ScreeningService service = serviceWithOneSlot(text -> {});
+
+        service.screen("one");
+        service.screen("two");
+
+        assertThat(
+                        metrics.get("screening.duration")
+                                .tags("detector", "pretend", "label", "NOT_DETECTED")
+                                .timer()
+                                .count())
+                .isEqualTo(2);
+    }
+
     /** What the pretend detector does before it answers "harmless". */
     private interface Action {
         void run(String text);
     }
 
-    private static ScreeningService serviceWithOneSlot(Action action) {
+    private ScreeningService serviceWithOneSlot(Action action) {
         Detector detector =
                 new Detector() {
                     @Override
@@ -72,7 +91,8 @@ class ScreeningServiceTests {
         return new ScreeningService(
                 detector,
                 new ScreeningProperties(
-                        DetectorType.KEYWORDS, Path.of("unused"), 1, Duration.ofMillis(20)));
+                        DetectorType.KEYWORDS, Path.of("unused"), 1, Duration.ofMillis(20)),
+                metrics);
     }
 
     private static void await(CountDownLatch latch) {

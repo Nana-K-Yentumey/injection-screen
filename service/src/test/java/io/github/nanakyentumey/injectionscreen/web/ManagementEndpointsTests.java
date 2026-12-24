@@ -7,7 +7,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,14 +34,16 @@ class ManagementEndpointsTests {
         assertThat(response.body()).isEqualTo("{\"status\":\"UP\"}");
     }
 
-    @Test
-    void showsHealthOnTheManagementPort() throws Exception {
-        assertThat(get(managementPort, "/actuator/health").statusCode()).isEqualTo(200);
+    @ParameterizedTest
+    @ValueSource(strings = {"/actuator/health", "/actuator/metrics"})
+    void showsHealthAndMetricsOnTheManagementPort(String path) throws Exception {
+        assertThat(get(managementPort, path).statusCode()).isEqualTo(200);
     }
 
-    @Test
-    void hidesManagementPagesOnThePublicPort() throws Exception {
-        assertThat(get(publicPort, "/actuator/health").statusCode()).isEqualTo(404);
+    @ParameterizedTest
+    @ValueSource(strings = {"/actuator/health", "/actuator/metrics"})
+    void hidesManagementPagesOnThePublicPort(String path) throws Exception {
+        assertThat(get(publicPort, path).statusCode()).isEqualTo(404);
     }
 
     @ParameterizedTest

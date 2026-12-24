@@ -1,6 +1,10 @@
 package io.github.nanakyentumey.injectionscreen.screening;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.time.Duration;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import org.springframework.stereotype.Service;
@@ -15,10 +19,24 @@ public class ScreeningService {
     private final Semaphore slots;
     private final Duration maxWait;
 
-    public ScreeningService(Detector detector, ScreeningProperties properties) {
+    /** A timer also counts, so these give the number of verdicts per label as well. */
+    private final Map<Label, Timer> timers = new EnumMap<>(Label.class);
+
+    public ScreeningService(
+            Detector detector, ScreeningProperties properties, MeterRegistry metrics) {
         this.detector = detector;
         this.slots = new Semaphore(properties.maxConcurrent());
         this.maxWait = properties.maxWait();
+        for (Label label : Label.values()) {
+            timers.put(
+                    label,
+                    metrics.timer(
+                            "screening.duration",
+                            "detector",
+                            detector.name(),
+                            "label",
+                            label.name()));
+        }
     }
 
     /**
@@ -49,11 +67,17 @@ public class ScreeningService {
     private ScreeningResult score(String text) {
         long startedAt = System.nanoTime();
         Detection detection = detector.detect(text);
-        long latencyMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt);
+        Duration latency = Duration.ofNanos(System.nanoTime() - startedAt);
 
         double score = detection.injectionScore();
         Label label = score >= THRESHOLD ? Label.INJECTION : Label.NOT_DETECTED;
+        timers.get(label).record(latency);
         return new ScreeningResult(
-                label, score, THRESHOLD, detector.name(), detection.windowsScanned(), latencyMs);
+                label,
+                score,
+                THRESHOLD,
+                detector.name(),
+                detection.windowsScanned(),
+                latency.toMillis());
     }
 }
