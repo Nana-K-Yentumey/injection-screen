@@ -1,5 +1,9 @@
 # Six-Eyes
 
+![Two glowing blue eyes open, read a payment note, and find a hidden instruction to send money](docs/images/six-eyes.gif)
+
+*Just an illustration: the real service returns a label and a score, and does not mark the words.*
+
 A Java service that scores how likely a message is to contain a prompt injection: hidden
 instructions aimed at an AI agent.
 
