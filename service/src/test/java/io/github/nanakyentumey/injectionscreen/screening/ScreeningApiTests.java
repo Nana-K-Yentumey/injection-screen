@@ -58,18 +58,18 @@ class ScreeningApiTests {
 
     @Test
     void acceptsTheLongestAllowedTextEvenWhenFullyEscaped() {
-        assertThat(post(jsonWithText("\\u00e9".repeat(20_000)))).hasStatusOk();
+        assertThat(post(jsonWithText("\\u00e9".repeat(10_000)))).hasStatusOk();
     }
 
     @Test
     void rejectsATextOneCharacterTooLong() {
-        MvcTestResult response = post(jsonWithText("a".repeat(20_001)));
+        MvcTestResult response = post(jsonWithText("a".repeat(10_001)));
 
         assertThat(response).hasStatus(HttpStatus.CONTENT_TOO_LARGE);
         assertThat(response)
                 .bodyJson()
                 .extractingPath("$.detail")
-                .isEqualTo("text must be at most 20000 characters");
+                .isEqualTo("text must be at most 10000 characters");
     }
 
     @Test
