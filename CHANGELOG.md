@@ -6,6 +6,10 @@ This file lists the notable changes in each release. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The project is now called Six-Eyes. Version 0.1.0 was released as injection-screen.
+
 ## [0.1.0] - 2026-12-24
 
 First usable version.
@@ -28,5 +32,5 @@ First usable version.
   yet.
 - There is no login, so the service should only be reachable from the same computer.
 
-[Unreleased]: https://github.com/Nana-K-Yentumey/injection-screen/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/Nana-K-Yentumey/injection-screen/releases/tag/v0.1.0
+[Unreleased]: https://github.com/Nana-K-Yentumey/six-eyes/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Nana-K-Yentumey/six-eyes/releases/tag/v0.1.0

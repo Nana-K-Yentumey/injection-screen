@@ -1,7 +1,10 @@
-# injection-screen
+# Six-Eyes
 
 A Java service that scores how likely a message is to contain a prompt injection: hidden
 instructions aimed at an AI agent.
+
+Named after Gojo's Six Eyes in *Jujutsu Kaisen*: it looks for what is hidden in a text, and leaves
+the decision to you. Unlike his, it still misses things.
 
 **Status:** early development; see the [changelog](CHANGELOG.md). By default the service only spots
 known attack phrases, so a reworded attack gets past it. You can switch to a machine-learning model.
@@ -14,8 +17,8 @@ You need JDK 25, with `JAVA_HOME` pointing to it. The Maven wrapper downloads th
 These commands are for PowerShell. On macOS or Linux, use `./mvnw` instead of `.\mvnw.cmd`.
 
 ```powershell
-git clone https://github.com/Nana-K-Yentumey/injection-screen.git
-cd injection-screen
+git clone https://github.com/Nana-K-Yentumey/six-eyes.git
+cd six-eyes
 .\mvnw.cmd -pl service spring-boot:run
 ```
 

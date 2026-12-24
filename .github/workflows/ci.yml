@@ -56,4 +56,4 @@ jobs:
           persist-credentials: false
 
       - name: Build the image
-        run: docker build --tag injection-screen .
+        run: docker build --tag six-eyes .
