@@ -61,6 +61,9 @@ clean result:
 | 500 | The message could not be screened |
 | 503 | The service is busy. Try again after the number of seconds in the `Retry-After` header |
 
+Every answer has an `X-Request-Id` header. The same id is on each log line about that request, which
+helps to find out what went wrong. The logs never contain the text of a message.
+
 `GET /readyz` answers 200 once the detector has warmed up and the service can take messages. `GET
 /livez` answers 200 while the service is running.
 
