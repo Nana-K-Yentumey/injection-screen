@@ -3,9 +3,9 @@
 A Java service that scores how likely a message is to contain a prompt injection: hidden
 instructions aimed at an AI agent.
 
-**Status:** early development. By default the service only spots known attack phrases, so a reworded
-attack gets past it. You can switch to a machine-learning model, whose accuracy on this project's
-test data has not been measured yet.
+**Status:** early development; see the [changelog](CHANGELOG.md). By default the service only spots
+known attack phrases, so a reworded attack gets past it. You can switch to a machine-learning model.
+It makes many mistakes on longer text, and its accuracy has not been measured on real datasets yet.
 
 ## Quick start
 
