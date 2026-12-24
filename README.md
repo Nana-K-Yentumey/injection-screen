@@ -106,6 +106,13 @@ This also checks formatting and looks for likely bugs. To fix formatting:
 .\mvnw.cmd spotless:apply
 ```
 
+A separate test checks that Java gets the same scores as Python on 200 messages, to within 0.001. It
+needs the downloaded model and takes a minute or more, so the normal build leaves it out:
+
+```powershell
+.\mvnw.cmd -pl service test "-Dtest=ModelParityTests" "-DexcludedGroups="
+```
+
 ## Commit hooks
 
 The hooks reject commits that contain secrets or whose message does not follow
