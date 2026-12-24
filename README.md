@@ -59,6 +59,7 @@ clean result:
 | 400 | The text is blank or missing, or the JSON is malformed |
 | 413 | The text is longer than 10,000 characters, or the request is larger than 128 KiB |
 | 500 | The message could not be screened |
+| 503 | The service is busy. Try again after the number of seconds in the `Retry-After` header |
 
 The service has no login, so it listens on `127.0.0.1` and only programs on the same computer can
 reach it. Do not expose it to a network without adding access control in front of it.
@@ -90,6 +91,8 @@ split into overlapping windows, and the answer is the highest score among them.
 | --- | --- | --- |
 | `SCREENING_DETECTOR` | `keywords` | `keywords` or `protectai-v2` |
 | `SCREENING_MODELFOLDER` | `models/protectai-v2` | Folder with `model.onnx` and `tokenizer.json` |
+| `SCREENING_MAXCONCURRENT` | `2` | How many messages are scored at the same time |
+| `SCREENING_MAXWAIT` | `500ms` | How long a message may wait for its turn before it gets a 503 |
 | `SERVER_PORT` | `8080` | Port the service listens on |
 
 The service does not start when a setting is wrong or the model files are missing.

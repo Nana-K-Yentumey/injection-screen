@@ -12,7 +12,10 @@ class DetectorConfigurationTests {
     private final ApplicationContextRunner application =
             new ApplicationContextRunner()
                     .withUserConfiguration(DetectorConfiguration.class)
-                    .withPropertyValues("screening.model-folder=src/test/resources/tiny-model");
+                    .withPropertyValues(
+                            "screening.model-folder=src/test/resources/tiny-model",
+                            "screening.max-concurrent=1",
+                            "screening.max-wait=1s");
 
     @Test
     void usesTheKeywordDetectorWhenChosen() {
@@ -45,6 +48,17 @@ class DetectorConfigurationTests {
                         .getFailure()
                         .rootCause()
                         .hasMessage("screening.detector must be set"));
+    }
+
+    @Test
+    void doesNotStartWithoutAnyScoringSlot() {
+        application
+                .withPropertyValues("screening.detector=keywords", "screening.max-concurrent=0")
+                .run(context ->
+                        assertThat(context)
+                                .getFailure()
+                                .rootCause()
+                                .hasMessage("screening.max-concurrent must be at least 1"));
     }
 
     @Test
