@@ -1,0 +1,46 @@
+# Checks that Java still gets the same scores as Python from the real 739 MB model.
+# Too slow for every pull request, so it runs weekly and by hand from the Actions tab.
+name: Model parity
+
+on:
+  schedule:
+    - cron: "23 5 * * 1" # Mondays at 05:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  parity:
+    name: Compare Java with Python
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Keep the model between runs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: models/protectai-v2
+          key: protectai-v2-${{ hashFiles('tools/download_model.py') }}
+
+      # Also checks the fingerprint of files that came from the cache.
+      - name: Download the model
+        run: python3 tools/download_model.py
+
+      - name: Compare the scores of 200 messages
+        run: ./mvnw -B -ntp -pl service test -Dtest=ModelParityTests -DexcludedGroups=
