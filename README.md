@@ -4,7 +4,12 @@ A Java service that scores how likely a message is to contain a prompt injection
 instructions aimed at an AI agent.
 
 Named after Gojo's Six Eyes in *Jujutsu Kaisen*: it looks for what is hidden in a text, and leaves
-the decision to you. Unlike his, it still misses things.
+the decision to you.
+
+But this isn't magic, so it still misses things. The model learned from examples of attacks, and
+attackers keep finding new ways to word them. An attack buried in a long, harmless text is also
+harder to spot. No detector catches everything, so use this as one layer of protection, next to
+limited permissions and human approval.
 
 **Status:** early development; see the [changelog](CHANGELOG.md). By default the service only spots
 known attack phrases, so a reworded attack gets past it. You can switch to a machine-learning model.
