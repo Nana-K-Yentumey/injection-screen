@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class ScreeningService {
 
-    private static final double THRESHOLD = 0.5;
+    static final double THRESHOLD = 0.5;
 
     private final Detector detector;
 

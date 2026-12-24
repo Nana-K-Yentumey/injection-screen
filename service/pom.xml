@@ -16,6 +16,10 @@
     <properties>
         <!-- Both model libraries run native code, which Java 25 warns about unless it is allowed. -->
         <native.access>--enable-native-access=ALL-UNNAMED</native.access>
+        <!-- These tests need the real model. Run them with -DexcludedGroups= (nothing after the =). -->
+        <excludedGroups>parity</excludedGroups>
+        <!-- Running no tests at all must not look like a success. -->
+        <failIfNoTests>true</failIfNoTests>
     </properties>
 
     <dependencies>
