@@ -36,6 +36,27 @@ latencyMs      : 2
 
 Press Ctrl+C in the first terminal to stop the service.
 
+## Run with Docker
+
+With [Docker](https://docs.docker.com/get-started/get-docker/) you do not need Java or Maven:
+
+```powershell
+docker compose up -d --build --wait
+```
+
+This returns when the service is ready. To use the machine-learning model instead of the keyword
+list, [download it](#use-the-machine-learning-model) first. Docker reads the files from the `models`
+folder, so they never become part of the image.
+
+```powershell
+$env:SCREENING_DETECTOR = 'protectai-v2'
+docker compose up -d --build --wait
+```
+
+The container may use up to 3 GB of memory. With the model it needed 1.9 GB at most when scoring two
+of the longest messages at once. If port 8080 is taken, set `$env:SERVER_PORT` to another one. Stop
+the service with `docker compose down`.
+
 ## API
 
 `POST /v1/screenings` takes a JSON object with a `text` field.
