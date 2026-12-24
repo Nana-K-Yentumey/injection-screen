@@ -7,6 +7,8 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /** Scores a message and turns the score into a verdict. */
@@ -14,6 +16,8 @@ import org.springframework.stereotype.Service;
 public class ScreeningService {
 
     static final double THRESHOLD = 0.5;
+
+    private static final Logger log = LoggerFactory.getLogger(ScreeningService.class);
 
     private final Detector detector;
     private final Semaphore slots;
@@ -72,6 +76,12 @@ public class ScreeningService {
         double score = detection.injectionScore();
         Label label = score >= THRESHOLD ? Label.INJECTION : Label.NOT_DETECTED;
         timers.get(label).record(latency);
+        // Never log the text itself: it can be private, and an attacker may have written it.
+        log.info(
+                "Screened a message: characters={} windows={} latencyMs={}",
+                text.length(),
+                detection.windowsScanned(),
+                latency.toMillis());
         return new ScreeningResult(
                 label,
                 score,
