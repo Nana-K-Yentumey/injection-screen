@@ -1,5 +1,6 @@
 package io.github.nanakyentumey.injectionscreen.web;
 
+import io.github.nanakyentumey.injectionscreen.screening.ServiceBusyException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -23,6 +24,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
+    private static final String RETRY_AFTER_SECONDS = "1";
+
     /** Reports a request that breaks the JSON size limits as too large, not as malformed. */
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(
@@ -37,6 +40,18 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             return handleExceptionInternal(exception, problem, headers, tooLarge, request);
         }
         return super.handleHttpMessageNotReadable(exception, headers, status, request);
+    }
+
+    /** Refusing quickly tells the caller to slow down, instead of keeping everyone waiting. */
+    @ExceptionHandler(ServiceBusyException.class)
+    public ResponseEntity<ProblemDetail> handleBusy() {
+        ProblemDetail problem =
+                ProblemDetail.forStatusAndDetail(
+                        HttpStatus.SERVICE_UNAVAILABLE,
+                        "The service is busy. The message was not screened.");
+        return ResponseEntity.of(problem)
+                .header(HttpHeaders.RETRY_AFTER, RETRY_AFTER_SECONDS)
+                .build();
     }
 
     /** The caller gets a general message, and the cause goes to the log. */

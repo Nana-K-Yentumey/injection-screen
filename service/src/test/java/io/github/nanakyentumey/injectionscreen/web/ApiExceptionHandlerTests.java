@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import io.github.nanakyentumey.injectionscreen.screening.ScreeningController;
 import io.github.nanakyentumey.injectionscreen.screening.ScreeningService;
+import io.github.nanakyentumey.injectionscreen.screening.ServiceBusyException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +45,16 @@ class ApiExceptionHandlerTests {
 
         assertProblem(response, HttpStatus.INTERNAL_SERVER_ERROR);
         assertThat(response).bodyText().doesNotContain("internal cause");
+    }
+
+    @Test
+    void tellsTheCallerWhenToRetryWhenTheServiceIsBusy() {
+        when(screeningService.screen(anyString())).thenThrow(new ServiceBusyException());
+
+        MvcTestResult response = post("{\"text\": \"hello\"}");
+
+        assertProblem(response, HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(response).hasHeader("Retry-After", "1");
     }
 
     @Test
