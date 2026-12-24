@@ -6,12 +6,12 @@
 
     <parent>
         <groupId>io.github.nanakyentumey</groupId>
-        <artifactId>injection-screen-parent</artifactId>
+        <artifactId>six-eyes-parent</artifactId>
         <version>0.2.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>injection-screen-service</artifactId>
-    <name>injection-screen-service</name>
+    <artifactId>six-eyes-service</artifactId>
+    <name>six-eyes-service</name>
 
     <properties>
         <!-- Both model libraries run native code, which Java 25 warns about unless it is allowed. -->

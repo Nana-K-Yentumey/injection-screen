@@ -1,7 +1,7 @@
 services:
   service:
     build: .
-    image: injection-screen
+    image: six-eyes
     environment:
       # Inside the container the service must accept outside connections. Who can really reach it is
       # decided by the port settings below.
